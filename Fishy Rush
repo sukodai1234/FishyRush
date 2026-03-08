@@ -1,0 +1,99 @@
+import pygame
+import random
+
+# Khởi tạo Pygame
+pygame.init()
+
+# Cấu hình màn hình
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Pixel Fisherman")
+
+# Màu sắc
+BLUE = (50, 150, 255)
+WHITE = (255, 255, 255)
+BROWN = (139, 69, 19)
+RED = (255, 0, 0)
+DARK_BLUE = (0, 105, 148)
+
+# Biến game
+score = 0
+hook_pos = [WIDTH // 2, 100]
+is_fishing = False
+fish_caught = False
+fish_x = random.randint(100, 700)
+fish_y = random.randint(300, 500)
+message = "Nhan SPACE de tha cau!"
+
+# Font chữ
+font = pygame.font.SysFont("Arial", 32)
+
+running = True
+clock = pygame.time.Clock()
+
+while running:
+    screen.fill(BLUE) # Nền trời/nước
+    
+    # Vẽ mặt nước
+    pygame.draw.rect(screen, DARK_BLUE, (0, 250, WIDTH, HEIGHT - 250))
+    
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and not is_fishing:
+                is_fishing = True
+                message = "Dang cho ca..."
+
+    # Logic câu cá
+    if is_fishing:
+        # Hạ lưỡi câu xuống
+        if hook_pos[1] < 400:
+            hook_pos[1] += 5
+        else:
+            # Kiểm tra xem có trúng vị trí con cá không
+            if abs(hook_pos[1] - fish_y) < 20 and abs(hook_pos[0] - fish_x) < 50:
+                fish_caught = True
+                message = "TRUNG ROI! Dang keo len..."
+            
+            # Kéo lên
+            if fish_caught or hook_pos[1] >= 400:
+                hook_pos[1] -= 7
+                if fish_caught:
+                    fish_y = hook_pos[1]
+                
+                # Khi kéo lên đến mặt nước
+                if hook_pos[1] <= 100:
+                    if fish_caught:
+                        score += 1
+                        message = "Ban da bat duoc 1 con ca!"
+                    else:
+                        message = "Hut roi! Thu lai nhe."
+                    
+                    # Reset trạng thái
+                    is_fishing = False
+                    fish_caught = False
+                    fish_x = random.randint(100, 700)
+                    fish_y = random.randint(300, 500)
+
+    # Vẽ dây câu và lưỡi câu
+    pygame.draw.line(screen, WHITE, (WIDTH // 2, 0), (hook_pos[0], hook_pos[1]), 2)
+    pygame.draw.circle(screen, RED, (hook_pos[0], hook_pos[1]), 10)
+
+    # Vẽ con cá (nếu chưa bị bắt hoặc đang bị kéo lên)
+    if not fish_caught:
+        pygame.draw.ellipse(screen, BROWN, (fish_x, fish_y, 40, 20))
+    else:
+        pygame.draw.ellipse(screen, BROWN, (fish_x, fish_y, 40, 20))
+
+    # Hiển thị điểm và thông báo
+    score_text = font.render(f"Diem: {score}", True, WHITE)
+    msg_text = font.render(message, True, WHITE)
+    screen.blit(score_text, (20, 20))
+    screen.blit(msg_text, (200, 20))
+
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
